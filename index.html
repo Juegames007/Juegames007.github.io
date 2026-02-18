@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Inventario — Propuesta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #f5f0e8;
+    --cream: #ede7d5;
+    --amber: #c8852a;
+    --rust: #a0451a;
+    --sage: #4a6741;
+    --gold: #d4a843;
+    --light: #faf7f2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 40px,
+      rgba(200,133,42,0.04) 40px,
+      rgba(200,133,42,0.04) 41px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 40px,
+      rgba(200,133,42,0.04) 40px,
+      rgba(200,133,42,0.04) 41px
+    );
+  }
+
+  .hero-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    color: var(--paper);
+    line-height: 1.05;
+    max-width: 800px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1.15rem;
+    color: rgba(245,240,232,0.6);
+    max-width: 500px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-price {
+    margin-top: 3rem;
+    padding: 1.2rem 3rem;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(245,240,232,0.3);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+
+  .section-body {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: #3a3020;
+    max-width: 680px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.4;
+  }
+
+  /* WHAT IS */
+  .what-is {
+    background: var(--cream);
+    padding: 6rem 2rem;
+  }
+  .what-is-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* FEATURES GRID */
+  .features {
+    background: var(--light);
+    padding: 6rem 2rem;
+  }
+  .features-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .feature-card {
+    background: white;
+    border: 1px solid rgba(200,133,42,0.2);
+    padding: 2rem 1.5rem;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(26,18,8,0.08);
+  }
+  .feature-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(200,133,42,0.15);
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    line-height: 1;
+  }
+  .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+  }
+  .feature-card p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #5a4f3a;
+  }
+
+  /* OPTIONAL EXTRAS */
+  .extras {
+    padding: 6rem 2rem;
+    background: var(--paper);
+  }
+  .extras-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .extra-item {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 2rem;
+    align-items: start;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(200,133,42,0.2);
+  }
+  .extra-item:last-child { border-bottom: none; }
+  .extra-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--cream);
+    border: 1px solid rgba(200,133,42,0.3);
+    padding: 0.4rem 0.8rem;
+    color: var(--amber);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .extra-content h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .extra-content p {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #5a4f3a;
+  }
+
+  /* IMPORTANT SECTION */
+  .important {
+    background: var(--ink);
+    padding: 6rem 2rem;
+    color: var(--paper);
+  }
+  .important-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .important .section-title { color: var(--paper); }
+  .important .section-body { color: rgba(245,240,232,0.75); }
+
+  .warning-block {
+    background: rgba(200,133,42,0.1);
+    border-left: 3px solid var(--amber);
+    padding: 1.5rem 2rem;
+    margin-top: 2rem;
+  }
+  .warning-block p {
+    font-size: 0.98rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.8);
+  }
+  .warning-block strong {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* RESPONSIBILITIES */
+  .responsibilities {
+    background: var(--cream);
+    padding: 6rem 2rem;
+  }
+  .resp-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .resp-list {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .resp-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+  .resp-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+  .resp-icon.dev { background: rgba(74,103,65,0.15); color: var(--sage); }
+  .resp-icon.client { background: rgba(160,69,26,0.12); color: var(--rust); }
+  .resp-content h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+  }
+  .resp-content p {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #5a4f3a;
+  }
+
+  /* TIMELINE */
+  .timeline-section {
+    background: var(--light);
+    padding: 6rem 2rem;
+  }
+  .timeline-inner { max-width: 900px; margin: 0 auto; }
+  .timeline {
+    margin-top: 3rem;
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--amber), transparent);
+  }
+  .tl-item {
+    position: relative;
+    padding: 0 0 2.5rem 2.5rem;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .tl-item h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+  }
+  .tl-item p {
+    font-size: 0.92rem;
+    color: #5a4f3a;
+    line-height: 1.7;
+  }
+
+  /* CLOSING */
+  .closing {
+    background: var(--ink);
+    padding: 7rem 2rem;
+    text-align: center;
+    color: var(--paper);
+  }
+  .closing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.15;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+  .closing-title em { color: var(--gold); font-style: italic; }
+  .closing-body {
+    font-size: 1rem;
+    color: rgba(245,240,232,0.6);
+    max-width: 520px;
+    margin: 0 auto 3rem;
+    line-height: 1.8;
+  }
+  .closing-price {
+    display: inline-block;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    border-top: 1px solid rgba(212,168,67,0.4);
+    border-bottom: 1px solid rgba(212,168,67,0.4);
+    padding: 0.8rem 3rem;
+    margin-bottom: 1rem;
+  }
+  .closing-note {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.35);
+    letter-spacing: 0.1em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  /* REVEAL ON SCROLL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(26,18,8,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(200,133,42,0.15);
+  }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(245,240,232,0.5);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .extra-item { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Inventario Libros</div>
+  <ul class="nav-links">
+    <li><a onclick="document.getElementById('que-es').scrollIntoView({behavior:'smooth'})">¿Qué es?</a></li>
+    <li><a onclick="document.getElementById('funciones').scrollIntoView({behavior:'smooth'})">Funciones</a></li>
+    <li><a onclick="document.getElementById('extras').scrollIntoView({behavior:'smooth'})">Opciones</a></li>
+    <li><a onclick="document.getElementById('responsabilidades').scrollIntoView({behavior:'smooth'})">Responsabilidades</a></li>
+    <li><a onclick="document.getElementById('costos').scrollIntoView({behavior:'smooth'})">Costos</a></li>
+    <li><a onclick="document.getElementById('precio').scrollIntoView({behavior:'smooth'})">Precio</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-label">Propuesta de software — 2026</p>
+  <h1>Un inventario <em>digital</em> para sus libros</h1>
+  <p class="hero-sub">Una solución pensada para sus 3 locales y 3 bodegas, conectados entre sí, desde cualquier celular.</p>
+  <div class="hero-price">Inversión total: $3.000.000 COP</div>
+  <div class="scroll-hint">↓ &nbsp; desplácese para conocer más</div>
+</div>
+
+<!-- QUÉ ES -->
+<div class="what-is" id="que-es">
+  <div class="what-is-inner">
+    <div class="section-label reveal">El sistema</div>
+    <h2 class="section-title reveal">¿Qué es y para qué sirve?</h2>
+    <p class="section-body reveal">
+      Es una aplicación que se instala en los celulares de su equipo y les permite llevar el control de todos los libros que tienen en sus locales y bodegas. Podrán saber <strong>qué libros tienen, dónde están y cuántos hay</strong>, sin tener que ir físicamente a revisar las estanterías.<br><br>
+      Funciona como una <em>base de datos compartida</em>: si alguien en el local 1 registra un libro, esa información queda disponible para todos los demás locales y bodegas al instante. Para agregar un libro, basta con <strong>apuntar la cámara del celular al código de barras</strong> y el sistema rellena los datos automáticamente.
+    </p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FUNCIONES -->
+<div class="features" id="funciones">
+  <div class="features-inner">
+    <div class="section-label reveal">Lo que podrán hacer</div>
+    <h2 class="section-title reveal">Las 4 operaciones del sistema</h2>
+    <p class="section-body reveal">Estas son todas las acciones disponibles dentro de la aplicación.</p>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-num">1</div>
+        <h3>Agregar un libro</h3>
+        <p>Se escanea el código de barras del libro con la cámara del celular. El sistema busca automáticamente el título, autor y editorial. Solo falta indicar en qué posición o estantería quedará. <br><br><em>⚠ Siempre verifique que los datos que aparecen correspondan al libro físico que tiene en la mano, a veces la búsqueda automática puede traer información de otra edición.</em></p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">2</div>
+        <h3>Eliminar o reducir</h3>
+        <p>Cuando un libro se vende o se retira, se puede restar una copia o eliminarlo por completo del inventario usando su código (ISBN). <br><br>El sistema no distingue si el libro está en buen o mal estado, eso queda a criterio de quien lo maneja.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">3</div>
+        <h3>Actualizar información</h3>
+        <p>Si hay un error en el título, autor, editorial o posición de un libro, se puede corregir fácilmente en cualquier momento.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">4</div>
+        <h3>Buscar y consultar</h3>
+        <p>Barra de búsqueda flexible: encuentre cualquier libro por título, autor o editorial. Los resultados muestran en qué local o bodega se encuentra y en qué posición. También se puede ver el historial de libros que han sido eliminados.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SOBRE EL ISBN -->
+<section id="isbn">
+  <div class="section-label reveal">Algo importante sobre los códigos</div>
+  <h2 class="section-title reveal">¿Qué pasa con libros sin código de barras?</h2>
+  <p class="section-body reveal">
+    Cada libro tiene un código único llamado <strong>ISBN</strong> (es el código de barras que ya traen impreso). Este código es el que usamos como identificador dentro del sistema, lo que nos ahorra tener que pegar etiquetas en todos los libros.<br><br>
+    Para los libros que <strong>no tienen código de barras</strong> (usados, viejos, etc.), será necesario pegarles una pequeña etiqueta con un código personalizado. Se estima que el costo en etiquetas para esos libros estaría alrededor de <strong>$35.000 COP</strong>, que es una inversión muy razonable.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- OPCIONES EXTRA -->
+<div class="extras" id="extras">
+  <div class="extras-inner">
+    <div class="section-label reveal">Para considerar</div>
+    <h2 class="section-title reveal">Opciones adicionales disponibles</h2>
+    <p class="section-body reveal">Estas no hacen parte del sistema base, pero podrían agregarse si así lo deciden. Aquí explicamos los pros y contras de cada una.</p>
+
+    <div class="resp-list" style="margin-top: 3rem;">
+
+      <div class="extra-item reveal">
+        <span class="extra-tag">Opcional</span>
+        <div class="extra-content">
+          <h4>Etiqueta única (SKU) para cada libro</h4>
+          <p>Actualmente, si tienen tres copias del mismo libro —una nueva, una usada en buen estado y una en mal estado— el sistema las trata igual porque tienen el mismo ISBN. <strong>No se puede saber cuál es cuál ni ponerles precios distintos.</strong><br><br>
+          Si quisieran diferenciarlas, habría que pegar una etiqueta personalizada a cada libro. Para los 40.000 libros que tienen, el costo estimado en etiquetas sería de aproximadamente <strong>$400.000 COP</strong>. Además, al momento de registrar cada libro habría que escanear dos códigos en lugar de uno, lo que hace el proceso más lento y se perdería parte de la búsqueda automática de información.</p>
+        </div>
+      </div>
+
+      <div class="extra-item reveal">
+        <span class="extra-tag">Opcional</span>
+        <div class="extra-content">
+          <h4>Fotos de los libros</h4>
+          <p>Se podría agregar hasta 3 fotos por libro. Esto sería útil si un cliente pregunta por un libro y quieren mostrarle cómo se ve sin tenerlo a mano.<br><br>
+          Sin embargo, almacenar imágenes requiere un servicio externo (un servidor de fotos), que tendría un costo mensual de aproximadamente <strong>$60.000 a $100.000 COP por mes</strong>. Este costo correría por cuenta de ustedes de forma indefinida.</p>
+        </div>
+      </div>
+
+      <div class="extra-item reveal">
+        <span class="extra-tag">Opcional</span>
+        <div class="extra-content">
+          <h4>Precios por libro</h4>
+          <p>Se puede agregar un campo de precio a cada registro. Sin embargo, tiene una limitación importante: si tienen varias copias del mismo libro en distintos estados, no sería posible asignarles precios diferentes a menos que usen etiquetas únicas (el punto anterior).<br><br>
+          Además, alguien tendría que saber el precio de cada libro al momento de registrarlo, lo que puede ser complicado durante el proceso inicial de carga del inventario.</p>
+        </div>
+      </div>
+
+      <div class="extra-item reveal">
+        <span class="extra-tag">Fuera de presupuesto</span>
+        <div class="extra-content">
+          <h4>Pistola lectora de etiquetas a distancia (RFID)</h4>
+          <p>Es una tecnología que permite leer etiquetas de libros desde lejos, sin tener que acercarse uno por uno. Ideal para hacer inventarios rápidos. Sin embargo, <strong>el costo de esta opción está muy por encima del presupuesto actual</strong>, por lo que no se considera en esta propuesta.</p>
+        </div>
+      </div>
+
+      <div class="extra-item reveal">
+        <span class="extra-tag">Fuera de presupuesto</span>
+        <div class="extra-content">
+          <h4>Integración con Mercado Libre</h4>
+          <p>Para poder sincronizar el inventario con su tienda de Mercado Libre de forma automática, se requiere un desarrollo adicional que <strong>está por fuera del alcance y presupuesto de esta propuesta</strong>. Podría considerarse en una etapa futura.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- LO IMPORTANTE -->
+<div class="important" id="advertencias">
+  <div class="important-inner">
+    <div class="section-label reveal" style="color: var(--gold);">Hay que tenerlo claro</div>
+    <h2 class="section-title reveal">El sistema es tan bueno como ustedes lo usen</h2>
+    <p class="section-body reveal">
+      Un inventario digital no es mágico. Funciona como un espejo: refleja exactamente lo que el equipo registra. Si alguien vende un libro y no lo elimina del sistema, el sistema seguirá diciendo que ese libro está disponible. Si alguien mueve un libro a otra estantería sin actualizarlo, el sistema seguirá mostrando la posición anterior.
+    </p>
+
+    <div class="warning-block reveal">
+      <p><strong>El sistema solo puede ser tan preciso como las personas que lo operan.</strong> Si el equipo se compromete a registrar cada venta, cada ingreso y cada movimiento, el inventario será confiable. Si no, simplemente no servirá. La tecnología es la parte fácil; el hábito es el verdadero reto.</p>
+    </div>
+
+    <br>
+    <p class="section-body reveal">
+      Esto es algo común con cualquier sistema nuevo: la resistencia al cambio existe y es normal. Por eso es fundamental que <strong>tanto dueños como empleados se comprometan desde el primer día</strong> a seguir los pasos correspondientes cada vez que entra o sale un libro.
+    </p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- RESPONSABILIDADES -->
+<div class="responsibilities" id="responsabilidades">
+  <div class="resp-inner">
+    <div class="section-label reveal">Quién hace qué</div>
+    <h2 class="section-title reveal">Responsabilidades claras</h2>
+
+    <div class="resp-list">
+
+      <div class="resp-item reveal">
+        <div class="resp-icon dev">🧑‍💻</div>
+        <div class="resp-content">
+          <h4>Mi responsabilidad (el desarrollador)</h4>
+          <p>Entregar el software funcionando correctamente, instalarlo en los celulares del equipo y dar las instrucciones iniciales de uso. Si hay errores pequeños o ajustes menores, los corrijo sin costo. Cambios grandes o nuevas funciones una vez iniciado el desarrollo implicarían renegociar tiempos y costos. <strong>Mi trabajo termina con la entrega y capacitación del sistema.</strong></p>
+        </div>
+      </div>
+
+      <div class="resp-item reveal">
+        <div class="resp-icon client">📚</div>
+        <div class="resp-content">
+          <h4>Responsabilidad de ustedes (el equipo)</h4>
+          <p>Registrar los libros en el sistema de forma consistente: agregar los que entran, eliminar los que salen, actualizar posiciones cuando se muevan. <strong>La integridad del inventario depende al 100% de este compromiso.</strong> El sistema no puede detectar errores u omisiones por sí solo.</p>
+        </div>
+      </div>
+
+      <div class="resp-item reveal">
+        <div class="resp-icon client">⏱</div>
+        <div class="resp-content">
+          <h4>¿Cuánto tiempo toma registrar los libros?</h4>
+          <p>Con aproximadamente 40.000 libros, y con <strong>un empleado dedicado</strong> al registro, se estima entre <strong>4 y 7 meses</strong> para completar el inventario inicial, trabajando todos los días. Con dos personas el tiempo se reduce a la mitad, pero implica el costo del empleado adicional. Es importante no parar las operaciones del negocio durante este proceso.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- TIMELINE -->
+<div class="timeline-section">
+  <div class="timeline-inner">
+    <div class="section-label reveal">Proceso</div>
+    <h2 class="section-title reveal">¿Cómo sería la implementación?</h2>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <h4>1. Definición final</h4>
+        <p>Se acuerdan las funciones definitivas antes de comenzar. Cambios grandes una vez iniciado el desarrollo no son posibles sin afectar tiempos y costos.</p>
+      </div>
+      <div class="tl-item reveal">
+        <h4>2. Desarrollo del sistema</h4>
+        <p>Se construye la aplicación con todas las funciones acordadas: agregar, eliminar, actualizar y buscar libros. Incluye la conexión entre los 3 locales y 3 bodegas.</p>
+      </div>
+      <div class="tl-item reveal">
+        <h4>3. Instalación en celulares</h4>
+        <p>La aplicación se instala en cada celular del equipo. No es una app de tienda común, sino una aplicación web que se guarda en el celular. La instalación se puede hacer de forma remota en la mayoría de los casos.</p>
+      </div>
+      <div class="tl-item reveal">
+        <h4>4. Capacitación</h4>
+        <p>Se dan las instrucciones necesarias para que todo el equipo sepa cómo usar el sistema correctamente desde el primer día.</p>
+      </div>
+      <div class="tl-item reveal">
+        <h4>5. Registro del inventario (a cargo del equipo)</h4>
+        <p>El equipo comienza a registrar los libros existentes. Este proceso es gradual y puede hacerse en paralelo con las operaciones normales del negocio.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- COSTOS OPERATIVOS -->
+<div class="important" id="costos">
+  <div class="important-inner">
+    <div class="section-label reveal" style="color: var(--gold);">Costos que asumen ustedes</div>
+    <h2 class="section-title reveal">Costos operativos anuales</h2>
+    <p class="section-body reveal">
+      Una vez entregado el sistema, hay costos de infraestructura que son responsabilidad de ustedes. Son los servicios externos que mantienen la aplicación funcionando en internet. Yo los ayudo a configurarlos, pero el pago mensual corre por su cuenta de forma indefinida.
+    </p>
+
+    <div style="margin-top: 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;" class="reveal">
+
+      <!-- BACKEND -->
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(200,133,42,0.25); padding: 2rem;">
+        <p style="font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;">Obligatorio</p>
+        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--paper); margin-bottom: 0.75rem;">Servidor y base de datos</h3>
+        <p style="font-size: 0.95rem; color: rgba(245,240,232,0.65); line-height: 1.8; margin-bottom: 1.5rem;">
+          Es el "motor" de la aplicación: donde vive toda la información de sus libros y desde donde se comunican los 6 puntos de acceso. Sin este servicio la app no funciona.<br><br>
+          Se usaría <strong style="color: rgba(245,240,232,0.85);">Railway</strong>, una plataforma confiable y sencilla de mantener, ideal para este tamaño de proyecto.
+        </p>
+        <div style="border-top: 1px solid rgba(200,133,42,0.2); padding-top: 1.2rem;">
+          <p style="font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold);">~$10–15 USD <span style="font-size: 1rem; color: rgba(212,168,67,0.6);">/mes</span></p>
+          <p style="font-size: 0.8rem; color: rgba(245,240,232,0.35); margin-top: 0.3rem;">~$500.000–$750.000 COP/año según el dólar</p>
+        </div>
+      </div>
+
+      <!-- FOTOS -->
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(200,133,42,0.12); padding: 2rem;">
+        <p style="font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(200,133,42,0.55); margin-bottom: 1rem;">Solo si deciden agregar fotos</p>
+        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--paper); margin-bottom: 0.75rem;">Almacenamiento de imágenes</h3>
+        <p style="font-size: 0.95rem; color: rgba(245,240,232,0.55); line-height: 1.8; margin-bottom: 1.5rem;">
+          Si deciden incluir fotos de los libros, se necesita un servicio adicional de almacenamiento de imágenes (como Cloudflare R2 o AWS S3). El costo depende de cuántas fotos almacenen, pero para este tipo de uso es muy bajo.
+        </p>
+        <div style="border-top: 1px solid rgba(200,133,42,0.1); padding-top: 1.2rem;">
+          <p style="font-family: 'Playfair Display', serif; font-size: 1.6rem; color: rgba(212,168,67,0.55);">~$5–10 USD <span style="font-size: 1rem; color: rgba(212,168,67,0.3);">/mes</span></p>
+          <p style="font-size: 0.8rem; color: rgba(245,240,232,0.25); margin-top: 0.3rem;">~$250.000–$500.000 COP/año adicionales</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="warning-block reveal" style="margin-top: 2rem;">
+      <p><strong>Resumen sin fotos:</strong> entre $500.000 y $750.000 COP al año. <strong>Con fotos:</strong> entre $750.000 y $1.250.000 COP al año. Son los únicos costos recurrentes del sistema una vez entregado.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CLOSING -->
+<div class="closing" id="precio">
+  <h2 class="closing-title reveal">Una herramienta pensada para sus <em>libros</em></h2>
+  <p class="closing-body reveal">
+    El sistema incluye el desarrollo completo de la aplicación, la instalación en sus dispositivos y la capacitación inicial. Sin costos mensuales de parte mía.
+  </p>
+  <div class="closing-price reveal">$3.000.000 COP</div>
+  <p class="closing-note reveal">Pago único · Incluye desarrollo, instalación y capacitación inicial</p>
+
+  <div style="margin-top: 3rem; background: rgba(200,133,42,0.08); border: 1px solid rgba(212,168,67,0.3); padding: 2rem 2.5rem; max-width: 560px; margin-left: auto; margin-right: auto; text-align: left;" class="reveal">
+    <p style="font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;">Para comenzar</p>
+    <p style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--paper); margin-bottom: 1rem;">Anticipo de <em style="color: var(--gold);">$1.000.000 COP</em></p>
+    <p style="font-size: 0.95rem; color: rgba(245,240,232,0.65); line-height: 1.8;">
+      Para iniciar el desarrollo se requiere un anticipo de <strong style="color: rgba(245,240,232,0.9);">$1.000.000 COP</strong>. Este valor hace parte del total y se descuenta del pago final.<br><br>
+      Este anticipo es una garantía mutua: para ustedes, de que el trabajo comienza de inmediato; para mí, de que el tiempo invertido en el desarrollo tiene respaldo. Si el proyecto se cancela una vez iniciado, el anticipo no es reembolsable. El saldo restante de <strong style="color: rgba(245,240,232,0.9);">$2.000.000 COP</strong> se paga contra entrega del sistema funcionando.
+    </p>
+  </div>
+  <br><br>
+  <p style="color: rgba(245,240,232,0.35); font-size: 0.8rem; max-width: 500px; margin: 0 auto; line-height: 1.7;" class="reveal">
+    Cualquier modificación importante solicitada después de iniciar el desarrollo podrá implicar ajustes en el costo o en los tiempos de entrega. Cambios pequeños y correcciones de errores están incluidos.
+  </p>
+</div>
+
+<script>
+  // Intersection Observer for reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
